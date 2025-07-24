@@ -37,28 +37,42 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name="Basic: Omni Linear OpMode", group="Linear OpMode")
+@TeleOp(name="Basic: Servo Toggle", group="Linear OpMode")
 
 public class BasicOmniOpMode_Linear extends LinearOpMode {
 
     @Override
     public void runOpMode() {
+        Servo servo = hardwareMap.get(Servo.class, "myServo");
+
+        boolean isServoOn= false;
+        boolean previousButtonState= false;
+
+        servo.setPosition(0.0);
+        telemetry.addLine("Ready, press X to start!");
+        telemetry.update();
+
         waitForStart();
-        Servo servo = hardwareMap.get(Servo.class, "servo1test");
-        TouchSensor touchSensor = hardwareMap.get(TouchSensor.class, "Touchsensor");
-
-
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            telemetry.addData("Target servo pos", servo.getPosition());
+            boolean currentButtonState = gamepad1.x;
+
+            if (currentButtonState && !previousButtonState) {
+                isServoOn = !isServoOn;
+
+                if (isServoOn) {
+                    servo.setPosition(1.0);
+                } else {
+                    servo.setPosition(0.0);
+                }
+            }
+            previousButtonState = currentButtonState;
+
+            telemetry.addData("Servo pos", servo.getPosition());
             telemetry.update();
 
-            if (touchSensor.isPressed()) {
-                servo.setPosition(0.0); // Set servo to position 0
-            } else {
-                servo.setPosition(1.0); // Set servo to position 1
-            }
+
 
         }
     }
