@@ -29,6 +29,7 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.arcrobotics.ftclib.controller.PIDController;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -37,43 +38,78 @@ import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@TeleOp(name="Basic: Servo Toggle", group="Linear OpMode")
+@TeleOp(name="Slider PID Control", group="Linear OpMode")
 
 public class BasicOmniOpMode_Linear extends LinearOpMode {
 
+    private DcMotor sliderMotor;
+
+    private double Kp = 0.005;
+    private double Ki = 0.00001;
+    private double Kd = 0.0001;
+
+    private double integralSum = 0;
+    private double lastError = 0;
+    private ElapsedTime timer = new ElapsedTime();
+
+    private int targetPosition = 0;
+    private boolean buttonPressed = false;
     @Override
     public void runOpMode() {
-        Servo servo = hardwareMap.get(Servo.class, "myServo");
 
-        boolean isServoOn= false;
-        boolean previousButtonState= false;
+        sliderMotor = hardwareMap.get(DcMotor.class, "sliderMotor");
+        sliderMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        sliderMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-        servo.setPosition(0.0);
-        telemetry.addLine("Ready, press X to start!");
-        telemetry.update();
 
         waitForStart();
+        timer.reset();
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            boolean currentButtonState = gamepad1.x;
 
-            if (currentButtonState && !previousButtonState) {
-                isServoOn = !isServoOn;
-
-                if (isServoOn) {
-                    servo.setPosition(1.0);
-                } else {
-                    servo.setPosition(0.0);
-                }
+            if (gamepad1.a && !buttonPressed) {
+                buttonPressed = true;
+                targetPosition = (targetPosition == 0) ? 1000 : 0;
+            } else if (!gamepad1.a) {
+                buttonPressed = false;
             }
-            previousButtonState = currentButtonState;
 
-            telemetry.addData("Servo pos", servo.getPosition());
+            int currentPosition = sliderMotor.getCurrentPosition();
+
+            double power = PIDController(targetPosition, currentPosition);
+            sliderMotor.setPower(power);
+
+            telemetry.addData("Target Pos", targetPosition);
+            telemetry.addData("Current Pos", currentPosition);
+            telemetry.addData("Power", power);
             telemetry.update();
+        }
+    }
+
+    public double PIDController(double reference, double state) {
+        double error = reference - state;
+        double dt = timer.seconds();
+
+        integralSum += error * dt;
+
+        double derivative = (error - lastError) / dt;
+
+        lastError = error;
+        timer.reset();
+
+        double output = (Kp * error) + (Ki * integralSum) + (Kd * derivative);
+
+        if (Math.abs(error) < 5) output = 0;
+
+        return Math.max(-1, Math.min(1, output));
+
+    }
+
+
 
 
 
         }
-    }
-}
+
+
