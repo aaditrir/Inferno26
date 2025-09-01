@@ -30,9 +30,11 @@
 package org.firstinspires.ftc.teamcode;
 
 import com.arcrobotics.ftclib.drivebase.MecanumDrive;
+import com.arcrobotics.ftclib.hardware.motors.Motor;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 
@@ -40,11 +42,11 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name="Basic: Omni Linear OpMode", group="Linear OpMode")
 @Disabled
 public class TeleOp extends LinearOpMode {
-    private MecanumDrive mecanum = new MecanumDrive();
+    private MecanumDrive mecanum;
 
-    private Claw claw = new Claw();
-    private Zarm zarm = new Zarm();
-    private Xarm xarm = new Xarm();
+    private Claw claw;
+    private Zarm zarm;
+    private Xarm xarm;
 
 
 
@@ -52,6 +54,21 @@ public class TeleOp extends LinearOpMode {
     @Override
     public void runOpMode() {
 
+        Motor FLMotor = new Motor(hardwareMap, "FLMotor");
+        Motor FRMotor = new Motor(hardwareMap, "FRMotor");
+        Motor RLMotor = new Motor(hardwareMap, "RLMotor");
+        Motor RRMotor = new Motor(hardwareMap, "RRMotor");
+
+        Motor XSlideMotor = new Motor (hardwareMap, "XSlideMotor");
+        Motor ZSlideMotor = new Motor(hardwareMap, "ZSlideMotor");
+
+        Servo wristServo = hardwareMap.get(Servo.class, "wristServo");
+        Servo clawServo = hardwareMap.get(Servo.class, "clawServo");
+
+        mecanum = new MecanumDrive(FLMotor, FRMotor, RLMotor, RRMotor);
+        xarm = new Xarm(XSlideMotor);
+        zarm = new Zarm(ZSlideMotor);
+        claw = new Claw(wristServo, clawServo);
 
 
         waitForStart();
@@ -59,12 +76,12 @@ public class TeleOp extends LinearOpMode {
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-
-
-
+            telemetry.addData("Info", "No Telemetry Data Available");
+            telemetry.update();
 
 
 
 
         }
-    }}
+    }
+}
